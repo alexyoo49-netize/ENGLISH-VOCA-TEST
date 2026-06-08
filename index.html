@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>단어시험</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <section id="authScreen" class="auth-screen">
+      <div class="auth-card">
+        <p class="eyebrow">TOEIC Practice Portal</p>
+        <h1>단어시험 로그인</h1>
+        <div class="auth-tabs" role="tablist" aria-label="로그인 방식">
+          <button id="loginTabBtn" class="auth-tab active" type="button">로그인</button>
+          <button id="signupTabBtn" class="auth-tab" type="button">회원가입</button>
+          <button id="adminTabBtn" class="auth-tab" type="button">관리자</button>
+        </div>
+        <form id="loginForm" class="auth-form active">
+          <label>
+            아이디
+            <input id="loginId" type="text" autocomplete="username" />
+          </label>
+          <label>
+            비밀번호
+            <input id="loginPassword" type="password" autocomplete="current-password" />
+          </label>
+          <button class="primary" type="submit">로그인</button>
+        </form>
+        <form id="signupForm" class="auth-form">
+          <label>
+            아이디
+            <input id="signupId" type="text" autocomplete="username" />
+          </label>
+          <label>
+            비밀번호
+            <input id="signupPassword" type="password" autocomplete="new-password" />
+          </label>
+          <button class="primary" type="submit">회원가입</button>
+        </form>
+        <form id="adminForm" class="auth-form">
+          <label>
+            관리자 아이디
+            <input id="adminId" type="text" autocomplete="username" />
+          </label>
+          <label>
+            관리자 비밀번호
+            <input id="adminPassword" type="password" autocomplete="current-password" />
+          </label>
+          <button class="primary" type="submit">관리자 로그인</button>
+        </form>
+        <div id="authMessage" class="auth-message"></div>
+      </div>
+    </section>
+
+    <main id="appRoot" class="app hidden">
+      <section class="topbar">
+        <div>
+          <p class="eyebrow">TOEIC Practice Portal</p>
+          <h1>단어시험</h1>
+          <p id="userBadge" class="user-badge"></p>
+        </div>
+        <div class="top-actions">
+          <button id="openEditorBtn" class="ghost">단어 편집</button>
+          <button id="resetBtn" class="ghost danger">초기화</button>
+          <button id="logoutBtn" class="ghost">로그아웃</button>
+        </div>
+      </section>
+
+      <section class="status-grid" aria-label="시험 상태">
+        <article>
+          <span>현재 단계</span>
+          <strong id="stageLabel">준비</strong>
+        </article>
+        <article>
+          <span>단어 수</span>
+          <strong id="wordCount">0</strong>
+        </article>
+        <article>
+          <span>발음 통과</span>
+          <strong id="pronunciationRate">0%</strong>
+        </article>
+        <article>
+          <span>퀴즈 점수</span>
+          <strong id="quizRate">-</strong>
+        </article>
+      </section>
+
+      <nav class="steps" aria-label="시험 단계">
+        <button class="step active" data-view="setup">1 준비</button>
+        <button class="step" data-view="pronunciation">2 발음</button>
+        <button class="step" data-view="quiz">3 듣기</button>
+        <button class="step" data-view="result">4 결과</button>
+      </nav>
+
+      <section id="setupView" class="view active">
+        <div class="split">
+          <div class="panel intro">
+            <div class="program-strip">
+              <span>TOEIC Vocabulary</span>
+              <strong>Daily Test Program</strong>
+            </div>
+            <h2>TOEIC 2000 오늘 시험 세트</h2>
+            <p>일반 모드는 하루 50개씩 40일, 초보자 모드는 하루 25개씩 80일로 나눠 학습합니다. 먼저 영어 단어를 직접 발음해 95% 이상 통과하고, 그 다음 음성을 듣고 뜻 또는 스펠링을 맞힙니다.</p>
+            <div class="rule-list">
+              <span>영어 단어 발음</span>
+              <span>오답만 재시험</span>
+              <span>브라우저 TTS</span>
+              <span>마이크 권한 저장</span>
+              <span>기록 자동 저장</span>
+            </div>
+            <div class="mic-permission">
+              <div>
+                <strong>마이크 상태</strong>
+                <span id="micStatusText">아직 확인하지 않았습니다.</span>
+              </div>
+              <button id="prepareMicBtn" class="ghost" type="button">마이크 준비</button>
+            </div>
+            <div class="course-picker" aria-label="단어 세트 선택">
+              <label>
+                모드
+                <select id="courseModeSelect">
+                  <option value="standard">일반 모드 · 하루 50개</option>
+                  <option value="beginner">초보자 모드 · 하루 25개</option>
+                </select>
+              </label>
+              <label>
+                날짜
+                <select id="daySelect"></select>
+              </label>
+              <button id="applyDayBtn" class="ghost" type="button">이 세트 선택</button>
+            </div>
+            <p id="courseSummary" class="course-summary"></p>
+            <div class="mode-row">
+              <label>
+                <input type="checkbox" id="hardModeToggle" />
+                하드 모드: 단어마다 뜻 문제와 스펠링 문제를 모두 출제
+              </label>
+            </div>
+            <button id="startPronunciationBtn" class="primary">발음 시험 시작</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>단어 목록</h2>
+              <span id="previewCount">0개</span>
+            </div>
+            <div id="wordPreview" class="word-preview"></div>
+          </div>
+        </div>
+
+        <section id="adminDashboard" class="admin-dashboard hidden" aria-label="관리자 대시보드">
+          <div class="panel admin-summary">
+            <article>
+              <span>가입 학생</span>
+              <strong id="adminUserCount">0명</strong>
+            </article>
+            <article>
+              <span>시험 기록</span>
+              <strong id="adminRecordCount">0건</strong>
+            </article>
+            <article>
+              <span>통과 기록</span>
+              <strong id="adminPassCount">0건</strong>
+            </article>
+          </div>
+
+          <div class="admin-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>회원가입 학생</h2>
+                <span>밴 관리</span>
+              </div>
+              <div id="adminUserList" class="admin-list"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h2>시험 기록</h2>
+                <span>통과 여부</span>
+              </div>
+              <div id="adminRecordList" class="admin-list"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section id="pronunciationView" class="view">
+        <div class="practice-shell">
+          <div class="panel practice-panel">
+            <div class="progress-line">
+              <span id="pronunciationProgress">0 / 0</span>
+              <div><i id="pronunciationBar"></i></div>
+            </div>
+            <p class="eyebrow">영어 단어를 보고 말하기</p>
+            <h2 id="pronunciationWord">word</h2>
+            <p id="pronunciationMeaning" class="meaning">뜻</p>
+            <div id="recognitionText" class="recognition">아직 인식된 음성이 없습니다.</div>
+            <div class="button-row">
+              <button id="speakWordBtn" class="icon-btn" title="영어 발음 듣기">듣기</button>
+              <button id="prepareMicPracticeBtn" class="ghost" type="button">마이크 준비</button>
+              <button id="recordBtn" class="primary">말하고 확인</button>
+              <button id="markPassBtn" class="ghost">직접 통과</button>
+              <button id="markFailBtn" class="ghost danger">다시 연습</button>
+            </div>
+            <p id="manualPassNotice" class="manual-pass-note"></p>
+          </div>
+
+          <aside class="panel side-list">
+            <h2>미통과 단어</h2>
+            <div id="failedPronunciationList" class="mini-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="quizView" class="view">
+        <div class="practice-shell">
+          <div class="panel practice-panel">
+            <div class="progress-line">
+              <span id="quizProgress">0 / 0</span>
+              <div><i id="quizBar"></i></div>
+            </div>
+            <p id="quizType" class="eyebrow">듣고 입력하기</p>
+            <h2 id="quizPrompt">소리를 듣고 답을 입력하세요</h2>
+            <div class="timer-box" aria-label="남은 시간">
+              <strong id="quizTimer">3</strong>
+              <span>초</span>
+            </div>
+            <button id="playQuizAudioBtn" class="listen">다시 듣기</button>
+            <form id="quizForm" class="answer-form">
+              <input id="answerInput" type="text" autocomplete="off" placeholder="답 입력" />
+              <button class="primary" type="submit">제출</button>
+            </form>
+            <div id="quizFeedback" class="feedback"></div>
+          </div>
+
+          <aside class="panel side-list">
+            <h2>오답</h2>
+            <div id="wrongQuizList" class="mini-list"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="resultView" class="view">
+        <div class="panel result-panel">
+          <p class="eyebrow">결과</p>
+          <h2 id="resultTitle">아직 시험 전입니다</h2>
+          <p id="resultSummary"></p>
+          <div class="result-actions">
+            <button id="retryPronunciationBtn" class="ghost">발음 오답만 다시</button>
+            <button id="retryQuizBtn" class="ghost">퀴즈 오답만 다시</button>
+            <button id="restartAllBtn" class="primary">처음부터 다시</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="org-footer" aria-label="한울타리통일모임">
+        <img src="./assets/ofua_logo.png" alt="한울타리통일모임 로고" />
+        <div>
+          <strong>한울타리통일모임</strong>
+        </div>
+      </footer>
+    </main>
+
+    <dialog id="editorDialog">
+      <form method="dialog" class="editor">
+        <div class="panel-head">
+          <h2>단어 편집</h2>
+          <button class="ghost" value="cancel">닫기</button>
+        </div>
+        <p>한 줄에 하나씩 입력하세요. 형식은 <strong>영어,뜻,허용 정답</strong> 입니다. 허용 정답은 | 로 여러 개를 넣을 수 있습니다.</p>
+        <textarea id="wordEditor" spellcheck="false"></textarea>
+        <div class="editor-actions">
+          <button id="loadSampleBtn" class="ghost" type="button">샘플 불러오기</button>
+          <button id="saveWordsBtn" class="primary" type="button">저장</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./vocab.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
